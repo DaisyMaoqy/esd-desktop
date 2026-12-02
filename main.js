@@ -352,8 +352,8 @@ function startWorker(args) {
           // 判级唯一真源：按用户配置阈值判级，覆盖设备上报 level（与 2.0 同构）
           const g = gradeByVoltage(msg.data.value, alarmLevels(alarmConfig));
           msg.data.level = g.level;
-          // 分级蜂鸣边沿：等级上升才推送，黄1/橙2/红3 随指令带上等级
-          if (g.level > lastAlarmLevel && g.level >= 1 && alarmConfig.beep) {
+          // 分级蜂鸣边沿：等级变化（升级或降级）都推送，黄1/橙2/红3 随指令带上等级；降到 0（正常）不响
+          if (g.level !== lastAlarmLevel && g.level >= 1 && alarmConfig.beep) {
             sendToRenderer('alarm-beep', { level: g.level, absVolt: g.absVolt });
           }
           lastAlarmLevel = g.level;
